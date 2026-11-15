@@ -20,6 +20,7 @@ interface MutasiDetailModalProps {
   canCancel: boolean;
   onClose: () => void;
   onCancelMutation?: (mutationId: string, cancelReason: string) => Promise<void>;
+  onPrintSurat?: (mutation: Mutasi) => void;
 }
 
 export const MutasiDetailModal: React.FC<MutasiDetailModalProps> = ({
@@ -27,7 +28,8 @@ export const MutasiDetailModal: React.FC<MutasiDetailModalProps> = ({
   classHistory,
   canCancel,
   onClose,
-  onCancelMutation
+  onCancelMutation,
+  onPrintSurat
 }) => {
   const [showCancelForm, setShowCancelForm] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
@@ -342,12 +344,23 @@ export const MutasiDetailModal: React.FC<MutasiDetailModalProps> = ({
             <span>Biodata induk siswa tetap tersimpan utuh di database.</span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {!isIncoming && onPrintSurat && (
+              <button
+                type="button"
+                onClick={() => onPrintSurat(mutation)}
+                className="px-3.5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>Cetak Surat Mutasi (.doc)</span>
+              </button>
+            )}
+
             {canCancel && mutation.status !== 'dibatalkan' && !showCancelForm && (
               <button
                 type="button"
                 onClick={() => setShowCancelForm(true)}
-                className="px-3.5 py-2 text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg flex items-center gap-1.5 transition-colors"
+                className="px-3.5 py-2 text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Batalkan Transaksi Mutasi</span>
@@ -357,7 +370,7 @@ export const MutasiDetailModal: React.FC<MutasiDetailModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50"
+              className="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer"
             >
               Tutup
             </button>

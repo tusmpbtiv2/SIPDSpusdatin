@@ -26,7 +26,12 @@ export const PrintBiodataF4Modal: React.FC<PrintBiodataF4ModalProps> = ({
   };
 
   const handleBrowserPrint = () => {
-    window.print();
+    generateBiodataF4Pdf(students);
+    try {
+      window.print();
+    } catch {
+      // Fallback already handled by generateBiodataF4Pdf
+    }
   };
 
   const Row2Col = ({
@@ -81,22 +86,22 @@ export const PrintBiodataF4Modal: React.FC<PrintBiodataF4ModalProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handleDownloadPdf}
-              className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 shadow-xs transition-colors"
+              className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
             >
               <Download className="w-4 h-4" />
-              <span>Unduh PDF (Ukuran F4)</span>
+              <span>Simpan PDF (Ukuran F4)</span>
             </button>
             <button
               type="button"
               onClick={handleBrowserPrint}
-              className="hidden sm:flex px-3 py-2 bg-blue-700 hover:bg-blue-600 text-white text-xs font-semibold rounded-lg items-center gap-1.5 transition-colors"
+              className="px-3 py-2 bg-blue-700 hover:bg-blue-600 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Printer className="w-4 h-4" />
-              <span>Cetak Printer</span>
+              <span>Cetak PDF</span>
             </button>
             <button
               type="button"

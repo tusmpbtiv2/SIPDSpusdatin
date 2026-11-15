@@ -23,6 +23,7 @@ import { PageTitle } from '../../components/common/PageTitle';
 import { StatisticCard } from '../../components/common/StatCard';
 import { NewMutasiModal } from '../../components/admin/NewMutasiModal';
 import { MutasiDetailModal } from '../../components/admin/MutasiDetailModal';
+import { SuratMutasiKeluarModal } from '../../components/admin/SuratMutasiKeluarModal';
 import { ImportExcelPage } from './ImportExcelPage';
 import {
   UserMinus,
@@ -36,7 +37,8 @@ import {
   UploadCloud,
   CheckCircle2,
   AlertCircle,
-  RefreshCw
+  RefreshCw,
+  FileText
 } from 'lucide-react';
 import { formatDateDMY } from '../../utils/formatters';
 
@@ -53,6 +55,7 @@ export const MutasiKeluarPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'transaksi' | 'riwayat_kelas' | 'import_excel'>('transaksi');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedMutation, setSelectedMutation] = useState<Mutasi | null>(null);
+  const [suratMutation, setSuratMutation] = useState<Mutasi | null>(null);
 
   // Filters
   const [kategoriFilter, setKategoriFilter] = useState<string>('all');
@@ -218,16 +221,27 @@ export const MutasiKeluarPage: React.FC = () => {
       header: 'Aksi',
       align: 'right',
       render: m => (
-        <button
-          type="button"
-          onClick={() => setSelectedMutation(m)}
-          className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#101D35] font-semibold text-xs inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
-        >
-          <Eye className="w-3.5 h-3.5" />
-          <span>Detail {canCancel && m.status !== 'dibatalkan' ? '/ Batal' : ''}</span>
-        </button>
+        <div className="flex items-center justify-end gap-1.5">
+          <button
+            type="button"
+            onClick={() => setSuratMutation(m)}
+            title="Cetak / Unduh Surat Mutasi Keluar (.doc / Word)"
+            className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shadow-2xs cursor-pointer"
+          >
+            <FileText className="w-3.5 h-3.5" />
+            <span>Cetak Surat (.doc)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setSelectedMutation(m)}
+            className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#101D35] font-semibold text-xs inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+          >
+            <Eye className="w-3.5 h-3.5" />
+            <span>Detail {canCancel && m.status !== 'dibatalkan' ? '/ Batal' : ''}</span>
+          </button>
+        </div>
       ),
-      className: 'w-36'
+      className: 'w-64'
     }
   ];
 
@@ -236,6 +250,24 @@ export const MutasiKeluarPage: React.FC = () => {
     students.forEach(s => map.set(s.id, s));
     return map;
   }, [students]);
+
+  const resolveStudentForMutation = (m: Mutasi | null): Siswa | null => {
+    if (!m) return null;
+    if (m.siswa_id && studentMap.get(m.siswa_id)) {
+      return studentMap.get(m.siswa_id) || null;
+    }
+    const cleanNisn = (m.nisn || '').trim();
+    const cleanNis = (m.nis || '').trim();
+    const cleanName = (m.nama_siswa || '').trim().toUpperCase();
+    return (
+      students.find(
+        s =>
+          (cleanNisn && cleanNisn !== '-' && s.nisn === cleanNisn) ||
+          (cleanNis && cleanNis !== '-' && s.nis === cleanNis) ||
+          (cleanName && s.nama_lengkap.trim().toUpperCase() === cleanName)
+      ) || null
+    );
+  };
 
   const outgoingClassHistory = useMemo(
     () =>
@@ -631,6 +663,22 @@ export const MutasiKeluarPage: React.FC = () => {
         canCancel={canCancel}
         onClose={() => setSelectedMutation(null)}
         onCancelMutation={handleCancelMutation}
+        onPrintSurat={m => {
+          setSelectedMutation(null);
+          setSuratMutation(m);
+        }}
+      />
+
+      <SuratMutasiKeluarModal
+        mutation={suratMutation}
+        student={resolveStudentForMutation(suratMutation)}
+        sequenceNumber={
+          suratMutation
+            ? Math.max(1, filteredMutasi.findIndex(item => item.id === suratMutation.id) + 1)
+            : 1
+        }
+        isOpen={Boolean(suratMutation)}
+        onClose={() => setSuratMutation(null)}
       />
     </div>
   );
