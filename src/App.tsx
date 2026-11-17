@@ -16,9 +16,7 @@ import { AdminLayout } from './components/layout/AdminLayout';
 import { ParentLayout } from './components/layout/ParentLayout';
 
 // Public Auth & Registration Pages
-import { LandingPage } from './pages/LandingPage';
-import { AdminLoginPage } from './pages/AdminLoginPage';
-import { ParentLoginPage } from './pages/ParentLoginPage';
+import { LandingPage, LoginUserType } from './pages/LandingPage';
 import { PendaftaranMuridBaruPage } from './pages/PendaftaranMuridBaruPage';
 
 // Admin Pages
@@ -50,13 +48,14 @@ import { PengajuanSayaPage } from './pages/parent/PengajuanSayaPage';
 import { RiwayatPerubahanPage } from './pages/parent/RiwayatPerubahanPage';
 import { ProfilAkunPage } from './pages/parent/ProfilAkunPage';
 
-type PublicView = 'landing' | 'login-admin' | 'login-parent' | 'pendaftaran-baru';
+type PublicView = 'login' | 'pendaftaran-baru';
 
 export default function App() {
-  const { isAuthenticated, isAdmin, isParent, parentUser } = useAuth();
+  const { isAuthenticated, isAdmin, isParent, parentUser, logout } = useAuth();
 
   // Navigation State
-  const [publicView, setPublicView] = useState<PublicView>('landing');
+  const [publicView, setPublicView] = useState<PublicView>('login');
+  const [loginUserType, setLoginUserType] = useState<LoginUserType>('admin');
   const [adminMenu, setAdminMenu] = useState<string>('dashboard');
   const [parentMenu, setParentMenu] = useState<string>('parent-dashboard');
 
@@ -68,9 +67,11 @@ export default function App() {
   // Poll or load pending verifications for admin badge
   useEffect(() => {
     if (isAdmin) {
-      getPerubahanList().then(list => {
-        setPendingVerificationCount(list.filter(p => p.status === 'pending').length);
-      }).catch(() => {});
+      getPerubahanList()
+        .then(list => {
+          setPendingVerificationCount(list.filter(p => p.status === 'pending').length);
+        })
+        .catch(() => {});
     }
   }, [isAdmin, adminMenu]);
 
@@ -78,53 +79,33 @@ export default function App() {
   useEffect(() => {
     if (isParent && parentUser?.nisn) {
       setLoadingStudent(true);
-      getSiswaByNisn(parentUser.nisn).then(s => {
-        setLinkedStudent(s);
-      }).finally(() => {
-        setLoadingStudent(false);
-      });
+      getSiswaByNisn(parentUser.nisn)
+        .then(s => {
+          setLinkedStudent(s);
+        })
+        .finally(() => {
+          setLoadingStudent(false);
+        });
     } else {
       setLinkedStudent(null);
     }
   }, [isParent, parentUser?.nisn, parentMenu]);
 
-  // 1. PUBLIC ROUTING (Unauthenticated)
+  // 1. PUBLIC ROUTING (Unauthenticated -> Unified Login Page or Pendaftaran Baru)
   if (!isAuthenticated) {
     if (publicView === 'pendaftaran-baru') {
       return (
         <>
           <PendaftaranMuridBaruPage
-            onBack={() => setPublicView('landing')}
-            onSelectAdminLogin={() => setPublicView('login-admin')}
-            onSelectParentLogin={() => setPublicView('login-parent')}
-          />
-          <ToastContainer />
-        </>
-      );
-    }
-
-    if (publicView === 'login-admin') {
-      return (
-        <>
-          <AdminLoginPage
-            onBack={() => setPublicView('landing')}
-            onSwitchToParent={() => setPublicView('login-parent')}
-            onOpenPendaftaranBaru={() => setPublicView('pendaftaran-baru')}
-            onLoginSuccess={() => setAdminMenu('dashboard')}
-          />
-          <ToastContainer />
-        </>
-      );
-    }
-
-    if (publicView === 'login-parent') {
-      return (
-        <>
-          <ParentLoginPage
-            onBack={() => setPublicView('landing')}
-            onSwitchToAdmin={() => setPublicView('login-admin')}
-            onOpenPendaftaranBaru={() => setPublicView('pendaftaran-baru')}
-            onLoginSuccess={() => setParentMenu('parent-dashboard')}
+            onBack={() => setPublicView('login')}
+            onSelectAdminLogin={() => {
+              setLoginUserType('admin');
+              setPublicView('login');
+            }}
+            onSelectParentLogin={() => {
+              setLoginUserType('parent');
+              setPublicView('login');
+            }}
           />
           <ToastContainer />
         </>
@@ -134,9 +115,11 @@ export default function App() {
     return (
       <>
         <LandingPage
-          onSelectAdminLogin={() => setPublicView('login-admin')}
-          onSelectParentLogin={() => setPublicView('login-parent')}
+          key={loginUserType}
+          initialUserType={loginUserType}
           onSelectPendaftaranBaru={() => setPublicView('pendaftaran-baru')}
+          onAdminLoginSuccess={() => setAdminMenu('dashboard')}
+          onParentLoginSuccess={() => setParentMenu('parent-dashboard')}
         />
         <ToastContainer />
       </>
@@ -204,20 +187,28 @@ export default function App() {
   if (isParent) {
     if (loadingStudent) {
       return (
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center text-xs text-slate-500 font-medium">
-          Memuat data siswa SMP Bhinneka Tunggal Ika...
+        <div className="min-h-screen bg-[#F5F7FB] flex flex-col items-center justify-center gap-3 text-xs text-[#64748B] font-semibold">
+          <span className="w-6 h-6 border-2 border-[#155EEF]/30 border-t-[#155EEF] rounded-full animate-spin" />
+          <span>Memuat data siswa SMP Bhinneka Tunggal Ika...</span>
         </div>
       );
     }
 
     if (!linkedStudent) {
       return (
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-center">
-          <div className="bg-white p-8 rounded-xl border border-slate-200 max-w-md shadow-xs">
-            <h3 className="font-bold text-slate-900 text-base">Data Siswa Tidak Ditemukan</h3>
-            <p className="text-xs text-slate-500 mt-2">
-              Akun Anda terhubung dengan NISN <strong>{parentUser?.nisn}</strong>, namun rekaman siswa belum terdaftar di database. Silakan hubungi Tata Usaha sekolah.
+        <div className="min-h-screen bg-[#F5F7FB] flex items-center justify-center p-6 text-center">
+          <div className="bg-white p-8 rounded-2xl border border-slate-200 max-w-md shadow-sm space-y-4">
+            <h3 className="font-bold text-[#172B4D] text-base">Data Siswa Tidak Ditemukan</h3>
+            <p className="text-xs text-[#64748B] leading-relaxed">
+              Akun Anda terhubung dengan NISN <strong className="font-mono text-[#172B4D]">{parentUser?.nisn}</strong>, namun rekaman siswa belum terdaftar di database. Silakan hubungi Tata Usaha sekolah.
             </p>
+            <button
+              type="button"
+              onClick={logout}
+              className="min-h-[44px] px-4 py-2 bg-[#0B1F3A] hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer"
+            >
+              Kembali ke Halaman Login
+            </button>
           </div>
         </div>
       );

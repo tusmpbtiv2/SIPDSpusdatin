@@ -34,21 +34,21 @@ export const PageTitle: React.FC<PageTitleProps> = ({
     >
       <div className="flex items-start gap-3.5 min-w-0">
         {icon && (
-          <div className="w-10 h-10 rounded-xl bg-[#EEF3FF] border border-[#315FEA]/15 text-[#315FEA] flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+          <div className="w-10 h-10 rounded-xl bg-[#EAF2FF] border border-[#155EEF]/15 text-[#155EEF] flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
             {renderIcon()}
           </div>
         )}
         <div className="min-w-0">
           {category && (
-            <div className="text-[11px] font-semibold text-[#315FEA] tracking-wide mb-0.5">
+            <div className="text-[11px] font-semibold text-[#155EEF] tracking-wide mb-0.5">
               {category}
             </div>
           )}
-          <h1 className="text-lg sm:text-xl font-bold text-[#0F172A] tracking-tight leading-snug">
+          <h1 className="text-lg sm:text-xl font-bold text-[#172B4D] tracking-tight leading-snug">
             {title}
           </h1>
           {subtitle && (
-            <p className="text-xs sm:text-[13px] text-slate-500 mt-1 leading-relaxed max-w-3xl">
+            <p className="text-xs sm:text-[13px] text-[#64748B] mt-1 leading-relaxed max-w-3xl">
               {subtitle}
             </p>
           )}
@@ -56,7 +56,7 @@ export const PageTitle: React.FC<PageTitleProps> = ({
       </div>
 
       {actions && (
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           {actions}
         </div>
       )}

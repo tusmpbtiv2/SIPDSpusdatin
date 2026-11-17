@@ -5,26 +5,28 @@
     --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-    /* SIPDS Modern Premium Education Management Design Tokens */
-    --sipds-navy: #101D35;
-    --sipds-navy-light: #172847;
-    --sipds-navy-border: #1E3256;
-    --sipds-primary: #315FEA;
-    --sipds-primary-hover: #254EDB;
-    --sipds-primary-soft: #EEF3FF;
-    --sipds-indigo: #6366F1;
-    --sipds-indigo-soft: #EEF2FF;
+    /* SIPDS Modern Premium Education Management Palette */
+    --sipds-navy: #0B1F3A;
+    --sipds-navy-light: #132F54;
+    --sipds-navy-border: #1E3E6D;
+    --sipds-primary: #155EEF;
+    --sipds-primary-hover: #0E4BCE;
+    --sipds-primary-soft: #EAF2FF;
+    --sipds-gold: #E5AE36;
+    --sipds-gold-soft: #FEF7E6;
+    --sipds-indigo: #155EEF;
+    --sipds-indigo-soft: #EAF2FF;
     --sipds-bg: #F5F7FB;
     --sipds-surface: #FFFFFF;
     --sipds-border: #E2E8F0;
-    --sipds-text-primary: #0F172A;
-    --sipds-text-secondary: #475569;
+    --sipds-text-primary: #172B4D;
+    --sipds-text-secondary: #64748B;
     --sipds-text-muted: #64748B;
 
     /* Semantic Status Colors */
     --sipds-success: #10B981;
     --sipds-success-soft: #ECFDF5;
-    --sipds-warning: #F59E0B;
+    --sipds-warning: #E5AE36;
     --sipds-warning-soft: #FFFBEB;
     --sipds-danger: #EF4444;
     --sipds-danger-soft: #FEF2F2;
@@ -32,14 +34,15 @@
     /* Radius & Shadows */
     --sipds-radius-card: 16px;
     --sipds-radius-control: 12px;
-    --sipds-shadow-card: 0 1px 3px 0 rgba(16, 29, 53, 0.04), 0 1px 2px -1px rgba(16, 29, 53, 0.04);
-    --sipds-shadow-hover: 0 10px 24px -6px rgba(16, 29, 53, 0.07), 0 4px 10px -4px rgba(16, 29, 53, 0.04);
+    --sipds-shadow-card: 0 1px 3px 0 rgba(11, 31, 58, 0.05), 0 1px 2px -1px rgba(11, 31, 58, 0.04);
+    --sipds-shadow-hover: 0 10px 24px -6px rgba(11, 31, 58, 0.08), 0 4px 10px -4px rgba(11, 31, 58, 0.04);
   }
 
   html {
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
   }
 
   body {
@@ -47,6 +50,7 @@
     color: var(--sipds-text-primary);
     background-color: var(--sipds-bg);
     line-height: 1.5;
+    overflow-x: hidden;
   }
 }
 
@@ -79,4 +83,3 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #94A3B8;
 }
-

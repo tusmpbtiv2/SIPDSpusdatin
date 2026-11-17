@@ -1,8 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import {
   getAnalyticsDataBundle,
-  computeFilteredAnalytics,
-  getCurrentJakartaYear
+  computeFilteredAnalytics
 } from '../../services/dataService';
 import {
   Siswa,
@@ -27,7 +26,9 @@ import {
   AlertCircle,
   LayoutDashboard,
   RefreshCw,
-  AlertTriangle
+  AlertTriangle,
+  ClipboardCheck,
+  BarChart3
 } from 'lucide-react';
 
 interface AdminDashboardProps {
@@ -111,22 +112,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate }) =>
       <PageTitle
         category="Ikhtisar & Analitik"
         title={`Dashboard SIPDS — ${schoolProfile.nama_sekolah}`}
-        subtitle={`Tahun Ajaran ${schoolProfile.tahun_ajaran} (${schoolProfile.semester_aktif}). Seluruh indikator statistik dan grafik batang bulanan (Januari–Desember) dihitung langsung dari database aktual.`}
+        subtitle={`Tahun Ajaran ${schoolProfile.tahun_ajaran} (${schoolProfile.semester_aktif}). Seluruh indikator statistik, ringkasan mutasi, dan grafik bulanan dihitung langsung dari data aktual Supabase.`}
         icon={LayoutDashboard}
         actions={
           <>
             <button
               type="button"
               onClick={() => loadData(true)}
-              className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200/90 hover:bg-slate-50 rounded-xl flex items-center gap-1.5 transition-all shadow-2xs whitespace-nowrap"
+              className="min-h-[42px] px-3.5 py-2 text-xs font-semibold text-[#172B4D] bg-white border border-slate-200 hover:bg-[#EAF2FF]/50 rounded-xl flex items-center gap-1.5 transition-all shadow-2xs whitespace-nowrap cursor-pointer"
             >
-              <RefreshCw className="w-3.5 h-3.5" />
+              <RefreshCw className="w-3.5 h-3.5 text-[#155EEF]" />
               <span>Muat Ulang</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigate('import-excel')}
-              className="px-3.5 py-2 text-xs font-semibold text-[#101D35] bg-white border border-slate-200/90 hover:bg-slate-50 rounded-xl flex items-center gap-1.5 transition-all shadow-2xs whitespace-nowrap"
+              className="min-h-[42px] px-3.5 py-2 text-xs font-semibold text-[#172B4D] bg-white border border-slate-200 hover:bg-slate-50 rounded-xl flex items-center gap-1.5 transition-all shadow-2xs whitespace-nowrap cursor-pointer"
             >
               <FileSpreadsheet className="w-3.5 h-3.5 text-[#10B981]" />
               <span>Import Excel</span>
@@ -134,7 +135,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate }) =>
             <button
               type="button"
               onClick={() => onNavigate('data-siswa')}
-              className="px-4 py-2 text-xs font-bold bg-[#315FEA] hover:bg-[#274ED0] text-white rounded-xl flex items-center gap-1.5 transition-all shadow-xs whitespace-nowrap"
+              className="min-h-[42px] px-4 py-2 text-xs font-bold bg-[#155EEF] hover:bg-[#0E4BCE] text-white rounded-xl flex items-center gap-1.5 transition-all shadow-xs whitespace-nowrap cursor-pointer"
             >
               <UserPlus className="w-3.5 h-3.5" />
               <span>Kelola Data Siswa</span>
@@ -144,9 +145,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate }) =>
       />
 
       {loadError && (
-        <div className="p-4 bg-[#EF4444]/10 border border-[#EF4444]/30 rounded-2xl flex items-center justify-between gap-4 text-xs text-rose-950">
+        <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl flex items-center justify-between gap-4 text-xs text-rose-950">
           <div className="flex items-center gap-3">
-            <AlertTriangle className="w-5 h-5 text-[#EF4444] shrink-0" />
+            <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0" />
             <div>
               <div className="font-bold">Gagal Memuat Sebagian Data</div>
               <div className="text-rose-800">{loadError}</div>
@@ -155,58 +156,69 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate }) =>
           <button
             type="button"
             onClick={() => loadData(true)}
-            className="px-3 py-1.5 bg-[#EF4444] hover:bg-rose-700 text-white rounded-xl font-semibold whitespace-nowrap"
+            className="min-h-[40px] px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-semibold whitespace-nowrap cursor-pointer"
           >
             Coba Lagi
           </button>
         </div>
       )}
 
-      {/* Welcome Institutional Hero Banner */}
-      <div className="p-6 bg-gradient-to-r from-[#101D35] via-[#162747] to-[#315FEA] text-white rounded-2xl shadow-[0_8px_24px_-6px_rgba(16,29,53,0.22)] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      {/* Executive Summary Banner */}
+      <div className="p-5 sm:p-6 bg-[#0B1F3A] text-white rounded-2xl border border-[#1E3E6D] shadow-[0_8px_24px_-6px_rgba(11,31,58,0.2)] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-blue-200">
+          <span className="text-[11px] font-bold tracking-wide text-[#E5AE36]">
             Portal Tata Usaha &amp; Kesiswaan
           </span>
-          <h2 className="text-lg sm:text-xl font-bold tracking-tight mt-1">
-            Ringkasan Eksekutif Buku Induk, Mutasi &amp; Statistik Bulanan (Januari–Desember)
+          <h2 className="text-lg sm:text-xl font-bold tracking-tight mt-1 text-white">
+            Ringkasan Eksekutif Buku Induk, Mutasi &amp; Statistik Bulanan
           </h2>
-          <p className="text-xs text-slate-200/90 mt-1 max-w-2xl leading-relaxed">
-            Membedakan secara akurat jumlah transaksi mutasi vs jumlah siswa unik, mengelompokkan aktivitas bulanan berdasarkan zona waktu Asia/Jakarta (WIB), serta mengabaikan transaksi yang dibatalkan.
+          <p className="text-xs text-slate-300 mt-1 max-w-2xl leading-relaxed">
+            Pantau jumlah siswa aktif per kelas, pergerakan mutasi masuk dan keluar, serta validasi perubahan biodata orang tua secara real-time.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
-            onClick={() => onNavigate('statistik')}
-            className="px-4 py-2 text-xs font-bold bg-white text-[#101D35] hover:bg-slate-100 rounded-xl transition-colors whitespace-nowrap shadow-xs"
+            type="button"
+            onClick={() => onNavigate('konfirmasi-data')}
+            className="min-h-[42px] px-3.5 py-2 text-xs font-bold bg-[#132F54] hover:bg-[#1E3E6D] text-white border border-white/15 rounded-xl flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
           >
-            Buka Laporan Statistik Lengkap
+            <ClipboardCheck className="w-3.5 h-3.5 text-[#E5AE36]" />
+            <span>Konfirmasi Data</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('statistik')}
+            className="min-h-[42px] px-4 py-2 text-xs font-bold bg-[#155EEF] hover:bg-[#0E4BCE] text-white rounded-xl flex items-center gap-1.5 transition-colors whitespace-nowrap shadow-xs cursor-pointer"
+          >
+            <BarChart3 className="w-3.5 h-3.5" />
+            <span>Laporan Statistik Lengkap</span>
           </button>
         </div>
       </div>
 
       {/* Pending Verification Alert if any */}
       {analytics.pendingVerifikasi > 0 && (
-        <div className="p-4 bg-[#F59E0B]/10 border border-[#F59E0B]/30 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="p-4 bg-[#FEF7E6] border border-[#E5AE36]/50 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#F59E0B]/20 text-amber-900 flex items-center justify-center shrink-0">
-              <AlertCircle className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-xl bg-[#E5AE36]/20 text-[#0B1F3A] flex items-center justify-center shrink-0">
+              <AlertCircle className="w-5 h-5 text-[#D97706]" />
             </div>
             <div>
-              <div className="text-xs font-bold text-[#101D35]">
-                Ada {analytics.pendingVerifikasi} pengajuan perubahan biodata dari orang tua siswa menunggu persetujuan
+              <div className="text-xs font-bold text-[#172B4D]">
+                Terdapat {analytics.pendingVerifikasi} pengajuan perubahan biodata dari orang tua siswa menunggu persetujuan
               </div>
-              <div className="text-[11px] text-slate-600 mt-0.5">
-                Periksa perbandingan data lama dan baru secara berdampingan sebelum memperbarui tabel Buku Induk Siswa.
+              <div className="text-[11px] text-[#64748B] mt-0.5">
+                Periksa perbandingan data lama dan baru secara berdampingan sebelum memperbarui Buku Induk Siswa.
               </div>
             </div>
           </div>
           <button
+            type="button"
             onClick={() => onNavigate('verifikasi-perubahan')}
-            className="px-4 py-2 bg-[#F59E0B] hover:bg-amber-600 text-white rounded-xl text-xs font-bold whitespace-nowrap transition-colors shadow-2xs"
+            className="min-h-[42px] px-4 py-2 bg-[#0B1F3A] hover:bg-[#132F54] text-white rounded-xl text-xs font-bold whitespace-nowrap transition-colors shadow-2xs cursor-pointer"
           >
-            Buka Verifikasi
+            Verifikasi Sekarang
           </button>
         </div>
       )}
@@ -222,77 +234,82 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate }) =>
 
       {/* Quick Actions & Recent Audit Log */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-[0_2px_12px_-4px_rgba(16,29,53,0.06)] flex flex-col justify-between">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_3px_0_rgba(11,31,58,0.04)] flex flex-col justify-between">
           <div>
-            <h3 className="font-bold text-[#101D35] text-sm mb-3 pb-2.5 border-b border-slate-100">
-              Pintasan Operasional Kesiswaan
+            <h3 className="font-bold text-[#172B4D] text-sm mb-3 pb-2.5 border-b border-slate-100">
+              Akses Cepat Fitur Utama
             </h3>
 
             <div className="space-y-2.5 text-xs">
               <button
+                type="button"
                 onClick={() => onNavigate('data-siswa')}
-                className="w-full p-3 rounded-xl border border-slate-200/90 hover:border-[#315FEA]/40 hover:bg-[#EEF3FF]/40 flex items-center justify-between text-left transition-all"
+                className="w-full min-h-[46px] p-3 rounded-xl border border-slate-200/90 hover:border-[#155EEF]/40 hover:bg-[#EAF2FF]/50 flex items-center justify-between text-left transition-all cursor-pointer"
               >
                 <div className="flex items-center gap-2.5">
-                  <UserPlus className="w-4 h-4 text-[#315FEA]" />
-                  <span className="font-semibold text-[#101D35]">Kelola Buku Induk 59 Kolom</span>
+                  <UserPlus className="w-4 h-4 text-[#155EEF]" />
+                  <span className="font-semibold text-[#172B4D]">Kelola Buku Induk 59 Kolom</span>
                 </div>
-                <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+                <ArrowRight className="w-3.5 h-3.5 text-[#64748B]" />
               </button>
 
               <button
-                onClick={() => onNavigate('import-excel')}
-                className="w-full p-3 rounded-xl border border-slate-200/90 hover:border-[#10B981]/40 hover:bg-emerald-50/40 flex items-center justify-between text-left transition-all"
+                type="button"
+                onClick={() => onNavigate('konfirmasi-data')}
+                className="w-full min-h-[46px] p-3 rounded-xl border border-slate-200/90 hover:border-[#155EEF]/40 hover:bg-[#EAF2FF]/50 flex items-center justify-between text-left transition-all cursor-pointer"
               >
                 <div className="flex items-center gap-2.5">
-                  <FileSpreadsheet className="w-4 h-4 text-[#10B981]" />
-                  <span className="font-semibold text-[#101D35]">Import &amp; Update Excel/XLS</span>
+                  <ClipboardCheck className="w-4 h-4 text-[#155EEF]" />
+                  <span className="font-semibold text-[#172B4D]">Periode Konfirmasi Data Siswa</span>
                 </div>
-                <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+                <ArrowRight className="w-3.5 h-3.5 text-[#64748B]" />
               </button>
 
               <button
-                onClick={() => onNavigate('mutasi-masuk')}
-                className="w-full p-3 rounded-xl border border-slate-200/90 hover:border-[#F59E0B]/40 hover:bg-amber-50/40 flex items-center justify-between text-left transition-all"
+                type="button"
+                onClick={() => onNavigate('mutasi-keluar')}
+                className="w-full min-h-[46px] p-3 rounded-xl border border-slate-200/90 hover:border-[#E5AE36]/60 hover:bg-[#FEF7E6]/50 flex items-center justify-between text-left transition-all cursor-pointer"
               >
                 <div className="flex items-center gap-2.5">
-                  <TrendingUp className="w-4 h-4 text-[#F59E0B]" />
-                  <span className="font-semibold text-[#101D35]">Pencatatan Mutasi Masuk &amp; Keluar</span>
+                  <TrendingUp className="w-4 h-4 text-[#D97706]" />
+                  <span className="font-semibold text-[#172B4D]">Mutasi &amp; Cetak Surat Mutasi F4</span>
                 </div>
-                <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+                <ArrowRight className="w-3.5 h-3.5 text-[#64748B]" />
               </button>
 
               <button
+                type="button"
                 onClick={() => onNavigate('akun-orang-tua')}
-                className="w-full p-3 rounded-xl border border-slate-200/90 hover:border-[#6366F1]/40 hover:bg-indigo-50/40 flex items-center justify-between text-left transition-all"
+                className="w-full min-h-[46px] p-3 rounded-xl border border-slate-200/90 hover:border-[#155EEF]/40 hover:bg-[#EAF2FF]/50 flex items-center justify-between text-left transition-all cursor-pointer"
               >
                 <div className="flex items-center gap-2.5">
-                  <UserCheck className="w-4 h-4 text-[#6366F1]" />
-                  <span className="font-semibold text-[#101D35]">Aktivasi Akun NISN Orang Tua</span>
+                  <UserCheck className="w-4 h-4 text-[#0B1F3A]" />
+                  <span className="font-semibold text-[#172B4D]">Manajemen Pengguna &amp; Akun NISN</span>
                 </div>
-                <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+                <ArrowRight className="w-3.5 h-3.5 text-[#64748B]" />
               </button>
             </div>
           </div>
 
-          <div className="mt-5 pt-3 border-t border-slate-100 text-[11px] text-slate-400">
+          <div className="mt-5 pt-3 border-t border-slate-100 text-[11px] text-[#64748B]">
             {schoolProfile.nama_sekolah} · Sistem Informasi Pengelolaan Data Siswa
           </div>
         </div>
 
-        <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-[0_2px_12px_-4px_rgba(16,29,53,0.06)]">
+        <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_3px_0_rgba(11,31,58,0.04)]">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div>
-              <h3 className="font-bold text-[#101D35] text-sm">
-                Riwayat Aktivitas Terkini (Audit Log)
+              <h3 className="font-bold text-[#172B4D] text-sm">
+                Aktivitas Terbaru (Audit Log)
               </h3>
-              <p className="text-xs text-slate-500">
-                Pencatatan kronologis aktivitas sistem beserta rekaman nilai sebelum &amp; sesudah perubahan
+              <p className="text-xs text-[#64748B]">
+                Pencatatan kronologis aktivitas sistem beserta rekaman perubahan data
               </p>
             </div>
             <button
+              type="button"
               onClick={() => onNavigate('audit-log')}
-              className="text-xs text-[#315FEA] hover:text-[#101D35] font-bold flex items-center gap-1 transition-colors"
+              className="text-xs text-[#155EEF] hover:text-[#0B1F3A] font-bold flex items-center gap-1 transition-colors cursor-pointer"
             >
               <span>Lihat Semua Log</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -310,16 +327,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate }) =>
                 <div key={log.id} className="py-3 flex items-start justify-between gap-4">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-bold text-[#101D35]">{log.user_name}</span>
-                      <span className="text-[10px] text-slate-400">({log.user_role})</span>
+                      <span className="font-bold text-[#172B4D]">{log.user_name}</span>
+                      <span className="text-[10px] text-[#64748B]">({log.user_role})</span>
                       <span className="text-slate-300">·</span>
-                      <span className="font-mono text-[#315FEA] font-semibold text-[11px]">
+                      <span className="font-mono text-[#155EEF] font-semibold text-[11px]">
                         {log.action}
                       </span>
                     </div>
-                    <p className="text-slate-600 text-xs mt-1">{log.details}</p>
+                    <p className="text-[#64748B] text-xs mt-1">{log.details}</p>
                   </div>
-                  <span className="text-[11px] text-slate-400 font-mono tabular-nums whitespace-nowrap shrink-0">
+                  <span className="text-[11px] text-[#64748B] font-mono tabular-nums whitespace-nowrap shrink-0">
                     {new Date(log.created_at).toLocaleDateString('id-ID', {
                       timeZone: 'Asia/Jakarta'
                     })}

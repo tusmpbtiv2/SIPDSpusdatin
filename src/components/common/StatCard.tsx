@@ -27,14 +27,14 @@ export const StatCard: React.FC<StatCardProps> = ({
     { border: string; iconBg: string; iconText: string }
   > = {
     blue: {
-      border: 'border-slate-200/90 hover:border-[#315FEA]/35',
-      iconBg: 'bg-[#EEF3FF]',
-      iconText: 'text-[#315FEA]'
+      border: 'border-slate-200/90 hover:border-[#155EEF]/35',
+      iconBg: 'bg-[#EAF2FF]',
+      iconText: 'text-[#155EEF]'
     },
     indigo: {
-      border: 'border-slate-200/90 hover:border-[#6366F1]/35',
-      iconBg: 'bg-[#EEF2FF]',
-      iconText: 'text-[#6366F1]'
+      border: 'border-slate-200/90 hover:border-[#0B1F3A]/35',
+      iconBg: 'bg-[#0B1F3A]/10',
+      iconText: 'text-[#0B1F3A]'
     },
     emerald: {
       border: 'border-slate-200/90 hover:border-[#10B981]/35',
@@ -42,9 +42,9 @@ export const StatCard: React.FC<StatCardProps> = ({
       iconText: 'text-[#10B981]'
     },
     amber: {
-      border: 'border-slate-200/90 hover:border-[#F59E0B]/35',
-      iconBg: 'bg-[#FFFBEB]',
-      iconText: 'text-[#F59E0B]'
+      border: 'border-slate-200/90 hover:border-[#E5AE36]/45',
+      iconBg: 'bg-[#FEF7E6]',
+      iconText: 'text-[#D97706]'
     },
     rose: {
       border: 'border-slate-200/90 hover:border-[#EF4444]/35',
@@ -54,7 +54,7 @@ export const StatCard: React.FC<StatCardProps> = ({
     slate: {
       border: 'border-slate-200/90 hover:border-slate-300',
       iconBg: 'bg-[#F5F7FB]',
-      iconText: 'text-slate-700'
+      iconText: 'text-[#172B4D]'
     }
   };
 
@@ -85,16 +85,16 @@ export const StatCard: React.FC<StatCardProps> = ({
             }
           : undefined
       }
-      className={`p-5 bg-white rounded-2xl border ${style.border} shadow-[0_1px_3px_0_rgba(16,29,53,0.04)] hover:shadow-[0_10px_24px_-6px_rgba(16,29,53,0.07)] transition-all duration-150 flex flex-col justify-between ${
+      className={`p-4 sm:p-5 bg-white rounded-2xl border ${style.border} shadow-[0_1px_3px_0_rgba(11,31,58,0.04)] hover:shadow-[0_10px_24px_-6px_rgba(11,31,58,0.08)] transition-all duration-150 flex flex-col justify-between ${
         onClick ? 'cursor-pointer' : ''
       } ${className}`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <span className="text-xs font-semibold text-slate-500 block truncate">
+          <span className="text-xs font-semibold text-[#64748B] block truncate">
             {title}
           </span>
-          <div className="text-2xl font-extrabold text-[#0F172A] mt-1.5 tabular-nums tracking-tight">
+          <div className="text-xl sm:text-2xl font-extrabold text-[#172B4D] mt-1.5 tabular-nums tracking-tight">
             {value}
           </div>
         </div>
@@ -108,10 +108,10 @@ export const StatCard: React.FC<StatCardProps> = ({
       </div>
 
       {(subtitle || trend) && (
-        <div className="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-slate-500">
+        <div className="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-[#64748B]">
           {subtitle && <span className="truncate">{subtitle}</span>}
           {trend && (
-            <span className="font-semibold text-slate-700 tabular-nums shrink-0">
+            <span className="font-semibold text-[#172B4D] tabular-nums shrink-0">
               {trend}
             </span>
           )}

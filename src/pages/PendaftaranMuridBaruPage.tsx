@@ -212,31 +212,34 @@ export const PendaftaranMuridBaruPage: React.FC<PendaftaranMuridBaruPageProps> =
   };
 
   const inputClass =
-    'w-full px-3.5 py-2.5 text-sm sm:text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 text-slate-900';
+    'w-full min-h-[44px] px-3.5 py-2.5 text-sm sm:text-xs bg-[#F5F7FB] focus:bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#155EEF]/20 focus:border-[#155EEF] text-[#172B4D]';
 
   if (registeredStudent) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col justify-between text-slate-900">
-        <header className="bg-[#0F2942] text-white border-b border-slate-800 sticky top-0 z-30">
+      <div className="min-h-screen bg-[#F5F7FB] flex flex-col justify-between text-[#172B4D]">
+        <header className="bg-[#0B1F3A] text-white border-b border-[#1E3E6D] sticky top-0 z-30">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <SchoolLogo size={36} lightText={true} />
+              <div className="bg-white/95 p-1 rounded-lg">
+                <SchoolLogo size={32} showText={false} />
+              </div>
               <div>
                 <div className="text-xs sm:text-sm font-extrabold text-white">PPDB SMP BHINNEKA TUNGGAL IKA</div>
-                <div className="text-[10px] text-blue-200">Bukti Pendaftaran Murid Baru</div>
+                <div className="text-[10px] text-[#E5AE36] font-semibold">Bukti Pendaftaran Murid Baru</div>
               </div>
             </div>
             <button
+              type="button"
               onClick={onBack}
-              className="px-3 py-2 text-xs font-semibold text-white bg-slate-800 hover:bg-slate-700 rounded-xl transition-colors"
+              className="min-h-[40px] px-3.5 py-2 text-xs font-semibold text-white bg-[#132F54] hover:bg-[#1E3E6D] rounded-xl transition-colors cursor-pointer"
             >
-              Ke Halaman Utama
+              Ke Halaman Login
             </button>
           </div>
         </header>
 
         <main className="flex-1 max-w-3xl w-full mx-auto p-4 sm:p-6 my-4">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-lg p-5 sm:p-8 space-y-6">
+          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-lg p-5 sm:p-8 space-y-6">
             <div className="flex flex-col items-center text-center">
               <div className="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-3">
                 <CheckCircle2 className="w-8 h-8" />
@@ -244,44 +247,44 @@ export const PendaftaranMuridBaruPage: React.FC<PendaftaranMuridBaruPageProps> =
               <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
                 Pendaftaran Berhasil Tersimpan
               </span>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#172B4D] mt-1">
                 Selamat! Data Calon Siswa Telah Terdaftar
               </h2>
-              <p className="text-xs text-slate-600 mt-1 max-w-lg leading-relaxed">
+              <p className="text-xs text-[#64748B] mt-1 max-w-lg leading-relaxed">
                 Data pendaftaran <strong>{registeredStudent.nama_lengkap}</strong> telah masuk ke dalam database Sistem Informasi Pengelolaan Data Siswa (SIPDS) SMP Bhinneka Tunggal Ika.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-[#F5F7FB] border border-slate-200 text-xs">
               <div>
-                <span className="text-slate-400 block">Nama Lengkap Calon Siswa:</span>
-                <span className="font-bold text-slate-900 text-sm">{registeredStudent.nama_lengkap}</span>
+                <span className="text-[#64748B] block">Nama Lengkap Calon Siswa:</span>
+                <span className="font-bold text-[#172B4D] text-sm">{registeredStudent.nama_lengkap}</span>
               </div>
               <div>
-                <span className="text-slate-400 block">NISN:</span>
-                <span className="font-mono font-bold text-blue-900 text-sm">{registeredStudent.nisn}</span>
+                <span className="text-[#64748B] block">NISN:</span>
+                <span className="font-mono font-bold text-[#155EEF] text-sm">{registeredStudent.nisn}</span>
               </div>
               <div>
-                <span className="text-slate-400 block">Nomor Induk Sementara / ID Yayasan:</span>
-                <span className="font-mono font-semibold text-slate-800">
+                <span className="text-[#64748B] block">Nomor Induk Sementara / ID Yayasan:</span>
+                <span className="font-mono font-semibold text-[#172B4D]">
                   {registeredStudent.nis} / {registeredStudent.id_yys}
                 </span>
               </div>
               <div>
-                <span className="text-slate-400 block">Asal Sekolah (SD/MI):</span>
-                <span className="font-semibold text-slate-800">
+                <span className="text-[#64748B] block">Asal Sekolah (SD/MI):</span>
+                <span className="font-semibold text-[#172B4D]">
                   {registeredStudent.jenjang_asal} - {registeredStudent.nama_asal_sekolah || '-'}
                 </span>
               </div>
               <div>
-                <span className="text-slate-400 block">No. Ijazah SD/MI & Tgl Terbit:</span>
-                <span className="font-mono text-slate-800">
+                <span className="text-[#64748B] block">No. Ijazah SD/MI &amp; Tgl Terbit:</span>
+                <span className="font-mono text-[#172B4D]">
                   {registeredStudent.no_ijazah_sd || '-'} ({registeredStudent.tgl_ijazah_sd || '-'})
                 </span>
               </div>
               <div>
-                <span className="text-slate-400 block">Penempatan Kelas Awal & Kamar:</span>
-                <span className="font-semibold text-slate-800">
+                <span className="text-[#64748B] block">Penempatan Kelas Awal &amp; Kamar:</span>
+                <span className="font-semibold text-[#172B4D]">
                   Kelas {registeredStudent.rombel} · {registeredStudent.kamar}
                 </span>
               </div>
@@ -289,16 +292,18 @@ export const PendaftaranMuridBaruPage: React.FC<PendaftaranMuridBaruPageProps> =
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-2">
               <button
+                type="button"
                 onClick={() => setIsPrintModalOpen(true)}
-                className="py-3 px-5 bg-[#0F2942] hover:bg-blue-950 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-md transition-colors"
+                className="min-h-[44px] py-3 px-5 bg-[#0B1F3A] hover:bg-[#132F54] text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-md transition-colors cursor-pointer"
               >
                 <Printer className="w-4 h-4" />
-                <span>Pratinjau & Cetak Biodata PDF (Ukuran F4)</span>
+                <span>Pratinjau &amp; Cetak Biodata PDF (Ukuran F4)</span>
               </button>
 
               <button
+                type="button"
                 onClick={() => generateBiodataF4Pdf([registeredStudent])}
-                className="py-3 px-5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-md transition-colors"
+                className="min-h-[44px] py-3 px-5 bg-[#155EEF] hover:bg-[#0E4BCE] text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-md transition-colors cursor-pointer"
               >
                 <Download className="w-4 h-4" />
                 <span>Unduh Langsung PDF F4</span>
@@ -307,19 +312,21 @@ export const PendaftaranMuridBaruPage: React.FC<PendaftaranMuridBaruPageProps> =
 
             <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
               <button
+                type="button"
                 onClick={() => {
                   setRegisteredStudent(null);
                   setActiveStep('identitas');
                 }}
-                className="text-blue-900 hover:underline font-semibold"
+                className="text-[#155EEF] hover:underline font-bold cursor-pointer"
               >
                 + Daftarkan Calon Siswa Lainnya
               </button>
               <button
+                type="button"
                 onClick={onSelectParentLogin}
-                className="text-slate-600 hover:text-slate-900 font-semibold"
+                className="text-[#172B4D] hover:text-[#155EEF] font-semibold cursor-pointer"
               >
-                Masuk ke Portal Login Orang Tua →
+                Masuk ke Halaman Login SIPDS →
               </button>
             </div>
           </div>
@@ -335,41 +342,39 @@ export const PendaftaranMuridBaruPage: React.FC<PendaftaranMuridBaruPageProps> =
   }
 
   return (
-    <div className="min-h-screen bg-slate-100 flex flex-col justify-between text-slate-900">
+    <div className="min-h-screen bg-[#F5F7FB] flex flex-col justify-between text-[#172B4D]">
       {/* Top Bar */}
-      <header className="bg-[#0F2942] text-white sticky top-0 z-30 border-b border-slate-800 shadow-sm">
+      <header className="bg-[#0B1F3A] text-white sticky top-0 z-30 border-b border-[#1E3E6D] shadow-sm">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
+              type="button"
               onClick={onBack}
-              className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition-colors shrink-0"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-[#132F54] hover:bg-[#1E3E6D] text-slate-200 transition-colors shrink-0 cursor-pointer"
               aria-label="Kembali"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
-            <SchoolLogo size={34} showText={false} />
+            <div className="bg-white/95 p-1 rounded-lg shrink-0">
+              <SchoolLogo size={30} showText={false} />
+            </div>
             <div className="truncate">
               <h1 className="text-xs sm:text-sm font-extrabold text-white truncate">
                 FORMULIR PENDAFTARAN MURID BARU (PPDB)
               </h1>
-              <p className="text-[10px] text-blue-200 truncate">
+              <p className="text-[10px] text-[#E5AE36] font-semibold truncate">
                 {SCHOOL_CONFIG.nama_sekolah} · Tahun Ajaran {SCHOOL_CONFIG.tahun_ajaran}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <button
-              onClick={onSelectParentLogin}
-              className="px-2.5 py-1.5 text-[11px] font-semibold bg-blue-900/60 hover:bg-blue-800 text-blue-100 border border-blue-700 rounded-lg transition-colors"
+              type="button"
+              onClick={onBack}
+              className="min-h-[40px] px-3.5 py-1.5 text-xs font-bold bg-[#155EEF] hover:bg-[#0E4BCE] text-white rounded-xl transition-colors cursor-pointer whitespace-nowrap"
             >
-              Login Ortu
-            </button>
-            <button
-              onClick={onSelectAdminLogin}
-              className="hidden sm:inline-flex px-2.5 py-1.5 text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-white rounded-lg transition-colors"
-            >
-              Login Admin
+              Halaman Login
             </button>
           </div>
         </div>
@@ -377,9 +382,9 @@ export const PendaftaranMuridBaruPage: React.FC<PendaftaranMuridBaruPageProps> =
 
       {/* Main Content */}
       <main className="flex-1 max-w-4xl w-full mx-auto p-3 sm:p-6">
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-md overflow-hidden">
+        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-md overflow-hidden">
           {/* Step Progress Bar (Mobile Scrollable) */}
-          <div className="bg-slate-50 border-b border-slate-200 px-3 sm:px-6 py-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <div className="bg-[#F8FAFC] border-b border-slate-200 px-3 sm:px-6 py-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
             {steps.map((step, idx) => {
               const isActive = activeStep === step.id;
               const isPassed = idx < currentStepIndex;
@@ -388,12 +393,12 @@ export const PendaftaranMuridBaruPage: React.FC<PendaftaranMuridBaruPageProps> =
                   key={step.id}
                   type="button"
                   onClick={() => setActiveStep(step.id)}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all shrink-0 ${
+                  className={`min-h-[40px] flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all shrink-0 cursor-pointer ${
                     isActive
-                      ? 'bg-[#0F2942] text-white shadow-xs'
+                      ? 'bg-[#155EEF] text-white shadow-xs'
                       : isPassed
                       ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                      : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+                      : 'bg-white text-[#64748B] border border-slate-200 hover:bg-[#EAF2FF]/50 hover:text-[#172B4D]'
                   }`}
                 >
                   {step.icon}

@@ -65,7 +65,7 @@ export function ModernTable<T>({
   const hasToolbar = Boolean(searchFilter || filterControls || actions);
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/90 shadow-[0_1px_3px_0_rgba(16,29,53,0.04)] overflow-hidden flex flex-col">
+    <div className="bg-white rounded-2xl border border-slate-200/90 shadow-[0_1px_3px_0_rgba(11,31,58,0.04)] overflow-hidden flex flex-col">
       {/* Table Toolbar */}
       {hasToolbar && (
         <div className="p-4 border-b border-slate-200/80 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 bg-white">
@@ -89,15 +89,15 @@ export function ModernTable<T>({
         </div>
       )}
 
-      {/* Table Body */}
-      <div className="overflow-x-auto min-h-[280px]">
+      {/* Controlled Horizontal Scroll Table Body */}
+      <div className="overflow-x-auto min-h-[260px]">
         <table className="w-full text-left text-xs border-collapse">
           <thead>
-            <tr className="bg-[#F8FAFC] border-b border-slate-200/80 text-slate-600 font-semibold">
+            <tr className="bg-[#F8FAFC] border-b border-slate-200/80 text-[#64748B] font-semibold">
               {columns.map((col, idx) => (
                 <th
                   key={idx}
-                  className={`py-3.5 px-4 ${
+                  className={`py-3.5 px-4 whitespace-nowrap ${
                     col.align === 'center'
                       ? 'text-center'
                       : col.align === 'right'
@@ -110,7 +110,7 @@ export function ModernTable<T>({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 text-slate-700">
+          <tbody className="divide-y divide-slate-100 text-[#172B4D]">
             {isLoading ? (
               <LoadingSkeleton variant="tbody" rows={6} columns={columns.length} />
             ) : paginatedData.length === 0 ? (
@@ -127,7 +127,7 @@ export function ModernTable<T>({
               paginatedData.map((row, rIdx) => (
                 <tr
                   key={keyExtractor(row)}
-                  className="hover:bg-[#F5F7FB] transition-colors duration-100 h-11"
+                  className="hover:bg-[#EAF2FF]/45 transition-colors duration-100 h-11"
                 >
                   {columns.map((col, cIdx) => {
                     const content = col.render
@@ -146,7 +146,7 @@ export function ModernTable<T>({
                             ? 'text-right'
                             : 'text-left'
                         } ${
-                          col.isMono ? 'font-mono tabular-nums text-[#0F172A]' : ''
+                          col.isMono ? 'font-mono tabular-nums text-[#172B4D]' : ''
                         } ${col.className || ''}`}
                       >
                         {content}
@@ -162,30 +162,30 @@ export function ModernTable<T>({
 
       {/* Pagination Footer */}
       {!isLoading && filteredData.length > 0 && (
-        <div className="px-4 py-3 border-t border-slate-200/80 bg-[#F8FAFC] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-slate-500">
+        <div className="px-4 py-3 border-t border-slate-200/80 bg-[#F8FAFC] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-[#64748B]">
           <div className="flex flex-wrap items-center gap-3">
             <div>
               Menampilkan{' '}
-              <span className="font-bold text-[#0F172A] tabular-nums">{startIndex + 1}</span> –{' '}
-              <span className="font-bold text-[#0F172A] tabular-nums">
+              <span className="font-bold text-[#172B4D] tabular-nums">{startIndex + 1}</span> –{' '}
+              <span className="font-bold text-[#172B4D] tabular-nums">
                 {Math.min(startIndex + pageSize, filteredData.length)}
               </span>{' '}
               dari{' '}
-              <span className="font-bold text-[#0F172A] tabular-nums">
+              <span className="font-bold text-[#172B4D] tabular-nums">
                 {filteredData.length.toLocaleString('id-ID')}
               </span>{' '}
               data
             </div>
 
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] text-slate-400">Baris:</span>
+              <span className="text-[11px] text-[#64748B]">Baris:</span>
               <select
                 value={pageSize}
                 onChange={e => {
                   setPageSize(Number(e.target.value));
                   setCurrentPage(1);
                 }}
-                className="py-1 px-2 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#315FEA]"
+                className="min-h-[34px] py-1 px-2.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-[#172B4D] focus:outline-none focus:border-[#155EEF] cursor-pointer"
                 aria-label="Jumlah baris per halaman"
               >
                 {[10, 15, 25, 50, 100].map(sz => (
@@ -202,7 +202,7 @@ export function ModernTable<T>({
               type="button"
               onClick={() => setCurrentPage(1)}
               disabled={validCurrentPage <= 1}
-              className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 disabled:opacity-40 transition-colors"
+              className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[#172B4D] disabled:opacity-40 transition-colors cursor-pointer"
               aria-label="Halaman pertama"
             >
               <ChevronsLeft className="w-3.5 h-3.5" />
@@ -211,19 +211,19 @@ export function ModernTable<T>({
               type="button"
               onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
               disabled={validCurrentPage <= 1}
-              className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 disabled:opacity-40 transition-colors"
+              className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[#172B4D] disabled:opacity-40 transition-colors cursor-pointer"
               aria-label="Halaman sebelumnya"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>
-            <span className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-semibold tabular-nums text-[#0F172A]">
+            <span className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-semibold tabular-nums text-[#172B4D]">
               {validCurrentPage} / {totalPages}
             </span>
             <button
               type="button"
               onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
               disabled={validCurrentPage >= totalPages}
-              className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 disabled:opacity-40 transition-colors"
+              className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[#172B4D] disabled:opacity-40 transition-colors cursor-pointer"
               aria-label="Halaman berikutnya"
             >
               <ChevronRight className="w-3.5 h-3.5" />
@@ -232,7 +232,7 @@ export function ModernTable<T>({
               type="button"
               onClick={() => setCurrentPage(totalPages)}
               disabled={validCurrentPage >= totalPages}
-              className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 disabled:opacity-40 transition-colors"
+              className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[#172B4D] disabled:opacity-40 transition-colors cursor-pointer"
               aria-label="Halaman terakhir"
             >
               <ChevronsRight className="w-3.5 h-3.5" />
@@ -245,4 +245,3 @@ export function ModernTable<T>({
 }
 
 export const DataTable = ModernTable;
-
