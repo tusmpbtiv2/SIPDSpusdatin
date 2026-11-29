@@ -34,7 +34,12 @@ import {
   RefreshCw,
   Columns,
   Layers,
-  Search
+  Search,
+  UserCheck,
+  UserPlus,
+  X,
+  Trash2,
+  ChevronDown
 } from 'lucide-react';
 
 type ExportOptionId =
@@ -49,7 +54,8 @@ type ExportOptionId =
   | 'full_59_biodata'
   | 'class_history'
   | 'by_status'
-  | 'custom_export';
+  | 'custom_export'
+  | 'selected_students_custom';
 
 interface SelectableColumnMeta {
   key: string;
@@ -158,6 +164,12 @@ const EXPORT_OPTIONS: { id: ExportOptionId; number: number; title: string; desc:
     number: 12,
     title: 'Export Kustom (Pilih Kelas & Kolom Tertentu)',
     desc: 'Bebas memilih lebih dari 1 kelas dan memilih lebih dari 1 kolom tertentu sesuai kebutuhan.'
+  },
+  {
+    id: 'selected_students_custom',
+    number: 13,
+    title: 'Export Beberapa Nama Siswa yang Dicari & Kolom Tertentu',
+    desc: 'Cari dan pilih beberapa nama siswa tertentu secara spesifik, lalu ekspor hanya kolom-kolom yang Anda pilih.'
   }
 ];
 
@@ -180,6 +192,10 @@ export const ExportExcelPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState('all');
   const [tahunLulusFilter, setTahunLulusFilter] = useState('all');
   const [excludeSensitive, setExcludeSensitive] = useState(false);
+
+  // Pencarian & pemilihan beberapa nama siswa spesifik (Fitur 13)
+  const [studentSearchQuery, setStudentSearchQuery] = useState('');
+  const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>([]);
 
   // Kustom kolom export (bisa pilih > 1 kolom)
   const [useCustomColumns, setUseCustomColumns] = useState(false);
@@ -212,6 +228,11 @@ export const ExportExcelPage: React.FC = () => {
   useEffect(() => {
     loadData();
   }, []);
+
+  const currentOptionMeta = useMemo(
+    () => EXPORT_OPTIONS.find(o => o.id === selectedOption) || EXPORT_OPTIONS[0],
+    [selectedOption]
+  );
 
   const allAvailableClasses = useMemo(() => {
     const set = new Set<string>(CLASS_ROSTER);
@@ -252,6 +273,69 @@ export const ExportExcelPage: React.FC = () => {
         c.key.toLowerCase().includes(q)
     );
   }, [columnSearch]);
+
+  // Hasil pencarian nama siswa (mendukung pencarian 1 nama atau beberapa nama dipisahkan koma/baris)
+  const searchedStudents = useMemo(() => {
+    const raw = studentSearchQuery.trim();
+    const terms = raw
+      .split(/[,;\n]+/)
+      .map(t => t.trim().toLowerCase())
+      .filter(Boolean);
+
+    const pool = students.filter(s => {
+      if (selectedClasses.length > 0 && !selectedClasses.includes(s.rombel)) return false;
+      if (selectedClasses.length === 0 && kelasFilter !== 'all' && s.rombel !== kelasFilter) return false;
+      if (statusFilter !== 'all' && s.status !== statusFilter) return false;
+      if (angkatanFilter !== 'all') {
+        const angk = s.angkatan || (s.tanggal_masuk || '').slice(0, 4) || s.tahun_masuk;
+        if (angk !== angkatanFilter) return false;
+      }
+      return true;
+    });
+
+    if (terms.length === 0) {
+      return pool.slice(0, 30);
+    }
+
+    return pool
+      .filter(s => {
+        const name = (s.nama_lengkap || '').toLowerCase();
+        const nis = (s.nis || '').toLowerCase();
+        const nisn = (s.nisn || '').toLowerCase();
+        const rombel = (s.rombel || '').toLowerCase();
+        return terms.some(
+          term =>
+            name.includes(term) ||
+            nis.includes(term) ||
+            nisn.includes(term) ||
+            rombel === term
+        );
+      })
+      .slice(0, 60);
+  }, [students, studentSearchQuery, selectedClasses, kelasFilter, statusFilter, angkatanFilter]);
+
+  const selectedStudentsList = useMemo(() => {
+    const byId = new Map(students.map(s => [s.id, s]));
+    return selectedStudentIds.map(id => byId.get(id)).filter((s): s is Siswa => Boolean(s));
+  }, [students, selectedStudentIds]);
+
+  const toggleStudentSelection = (studentId: string) => {
+    setSelectedStudentIds(prev =>
+      prev.includes(studentId) ? prev.filter(id => id !== studentId) : [...prev, studentId]
+    );
+  };
+
+  const selectAllSearchedStudents = () => {
+    setSelectedStudentIds(prev => {
+      const set = new Set(prev);
+      searchedStudents.forEach(s => set.add(s.id));
+      return Array.from(set);
+    });
+  };
+
+  const clearSelectedStudents = () => {
+    setSelectedStudentIds([]);
+  };
 
   const toggleClassSelection = (cls: string) => {
     setSelectedClasses(prev => {
@@ -306,15 +390,15 @@ export const ExportExcelPage: React.FC = () => {
         'kamar',
         'nis',
         'nisn',
-        'nik',
+        'nik_siswa',
         'no_kk',
         'nama_lengkap',
         'jenis_kelamin',
         'tempat_lahir',
         'tanggal_lahir',
-        'status_dalam_keluarga',
+        'status_anak',
         'anak_ke',
-        'jumlah_saudara'
+        'jml_saudara_kandung'
       ]);
       return;
     }
@@ -328,15 +412,15 @@ export const ExportExcelPage: React.FC = () => {
         'nama_ayah',
         'pekerjaan_ayah',
         'penghasilan_ayah',
-        'no_hp_ayah',
+        'no_wa_ayah',
         'nama_ibu',
         'pekerjaan_ibu',
         'penghasilan_ibu',
-        'no_hp_ibu',
+        'no_wa_ibu',
         'nama_wali',
         'pekerjaan_wali',
         'penghasilan_wali',
-        'no_hp_wali'
+        'no_hp_orangtua'
       ]);
       return;
     }
@@ -347,12 +431,14 @@ export const ExportExcelPage: React.FC = () => {
         'nis',
         'nisn',
         'nama_lengkap',
-        'alamat_orang_tua',
-        'desa_kelurahan',
+        'jalan_dusun',
+        'rt_rw',
+        'kelurahan',
         'kecamatan',
-        'kabupaten_kota',
+        'kab_kota',
         'provinsi',
-        'daerah_asal'
+        'kode_pos',
+        'alamat'
       ]);
       return;
     }
@@ -363,18 +449,24 @@ export const ExportExcelPage: React.FC = () => {
         'nis',
         'nisn',
         'nama_lengkap',
-        'nama_sekolah_asal',
-        'status_sekolah_asal',
-        'npsn',
-        'alamat_sekolah_asal',
-        'tahun_ijazah',
-        'nomor_ijazah'
+        'jenjang_asal',
+        'nama_asal_sekolah',
+        'npsn_asal_sekolah',
+        'kecamatan_asal_sekolah',
+        'kabupaten_asal_sekolah',
+        'provinsi_asal_sekolah',
+        'no_ijazah_sd',
+        'tgl_ijazah_sd'
       ]);
     }
   };
 
   // Hitung data yang akan diekspor sesuai opsi & filter
   const targetStudents = useMemo(() => {
+    if (selectedOption === 'selected_students_custom') {
+      return selectedStudentsList;
+    }
+
     return students.filter(s => {
       const angk = s.angkatan || (s.tanggal_masuk || '').slice(0, 4) || s.tahun_masuk;
 
@@ -409,6 +501,7 @@ export const ExportExcelPage: React.FC = () => {
     students,
     historyList,
     selectedOption,
+    selectedStudentsList,
     angkatanFilter,
     kelasFilter,
     selectedClasses,
@@ -418,7 +511,9 @@ export const ExportExcelPage: React.FC = () => {
   ]);
 
   const isCustomColumnActive =
-    (selectedOption === 'custom_export' || useCustomColumns) &&
+    (selectedOption === 'custom_export' ||
+      selectedOption === 'selected_students_custom' ||
+      useCustomColumns) &&
     selectedOption !== 'mutasi_masuk' &&
     selectedOption !== 'mutasi_keluar' &&
     selectedOption !== 'class_history';
@@ -430,7 +525,7 @@ export const ExportExcelPage: React.FC = () => {
         ? selectedClasses.join(', ')
         : kelasFilter;
 
-    const filterSummary = {
+    const filterSummary: Record<string, string> = {
       tahun_pelajaran: tahunPelajaranFilter,
       angkatan: angkatanFilter,
       kelas: kelasLabel,
@@ -438,6 +533,20 @@ export const ExportExcelPage: React.FC = () => {
       tahun_kelulusan: tahunLulusFilter,
       kolom_kustom: isCustomColumnActive ? `${selectedColumns.length} kolom dipilih` : 'Semua Kolom'
     };
+
+    if (selectedOption === 'selected_students_custom') {
+      if (selectedStudentsList.length === 0) {
+        notifyError(
+          'Belum Ada Siswa Dipilih',
+          'Silakan cari dan pilih minimal 1 nama siswa terlebih dahulu sebelum mengekspor Excel.'
+        );
+        return;
+      }
+      filterSummary.siswa_terpilih = `${selectedStudentsList.length} siswa (${selectedStudentsList
+        .slice(0, 3)
+        .map(s => s.nama_lengkap)
+        .join(', ')}${selectedStudentsList.length > 3 ? ', dst.' : ''})`;
+    }
 
     if (selectedOption === 'mutasi_masuk' || selectedOption === 'mutasi_keluar') {
       const jenis = selectedOption === 'mutasi_masuk' ? 'masuk' : 'keluar';
@@ -507,7 +616,9 @@ export const ExportExcelPage: React.FC = () => {
     }
 
     const classSuffix =
-      selectedClasses.length > 0
+      selectedOption === 'selected_students_custom'
+        ? `_${selectedStudentsList.length}_SISWA_TERPILIH`
+        : selectedClasses.length > 0
         ? `_KELAS_${selectedClasses.slice(0, 4).join('-')}${selectedClasses.length > 4 ? '_DLL' : ''}`
         : kelasFilter !== 'all'
         ? `_KELAS_${kelasFilter}`
@@ -545,6 +656,7 @@ export const ExportExcelPage: React.FC = () => {
     setSelectedClasses([]);
     setStatusFilter('all');
     setTahunLulusFilter('all');
+    setStudentSearchQuery('');
   };
 
   const logColumns: Column<ExportLogRecord>[] = [
@@ -591,7 +703,7 @@ export const ExportExcelPage: React.FC = () => {
       <PageTitle
         category="Data, Akun & Sistem"
         title="Export Data Siswa, Alumni, Mutasi, & Riwayat Kelas (.XLSX)"
-        subtitle="Menghasilkan berkas XLSX standar dengan opsi kustom multi-kelas & multi-kolom serta perlindungan format teks nomor identitas (NIS, NISN, NIK, KK, NPSN)."
+        subtitle="Menghasilkan berkas XLSX standar dengan opsi kustom multi-kelas, pencarian beberapa siswa tertentu, & multi-kolom serta perlindungan format teks nomor identitas."
         icon={DownloadCloud}
         actions={
           <button
@@ -625,39 +737,224 @@ export const ExportExcelPage: React.FC = () => {
         </div>
       )}
 
-      {/* 12 Pilihan Kategori Export */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-        {EXPORT_OPTIONS.map(opt => {
-          const isSelected = selectedOption === opt.id;
-          return (
-            <button
-              key={opt.id}
-              type="button"
-              onClick={() => {
-                setSelectedOption(opt.id);
-                if (opt.id === 'custom_export') {
-                  setUseCustomColumns(true);
-                }
-              }}
-              className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
-                isSelected
-                  ? 'bg-[#101D35] text-white border-[#101D35] shadow-md'
-                  : 'bg-white text-[#101D35] border-slate-200/80 hover:border-[#315FEA]/50 shadow-[0_1px_3px_rgba(16,29,53,0.04)]'
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-extrabold">
-                  {opt.number}. {opt.title}
-                </span>
-                {isSelected && <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0" />}
+      {/* Dropdown Pemilih 13 Fitur Kategori Export */}
+      <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-[0_1px_3px_rgba(16,29,53,0.05)]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <div className="lg:col-span-6 space-y-1.5">
+            <label className="block text-xs font-extrabold text-[#101D35]">
+              Pilih Jenis / Fitur Export Data Excel (13 Fitur Tersedia)
+            </label>
+            <div className="relative">
+              <select
+                value={selectedOption}
+                onChange={e => {
+                  const nextId = e.target.value as ExportOptionId;
+                  setSelectedOption(nextId);
+                  if (nextId === 'custom_export' || nextId === 'selected_students_custom') {
+                    setUseCustomColumns(true);
+                  }
+                }}
+                className="w-full appearance-none pl-4 pr-10 py-3 rounded-xl border-2 border-[#315FEA]/30 bg-slate-50/70 hover:bg-white text-xs sm:text-sm font-bold text-[#101D35] focus:outline-none focus:ring-2 focus:ring-[#315FEA]/20 focus:border-[#315FEA] transition-all cursor-pointer"
+              >
+                {EXPORT_OPTIONS.map(opt => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.number}. {opt.title}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="w-4 h-4 text-[#315FEA] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
+          </div>
+
+          <div className="lg:col-span-6">
+            <div className="p-3.5 rounded-xl bg-[#101D35] text-white flex items-start gap-3">
+              <CheckCircle2 className="w-5 h-5 text-[#10B981] shrink-0 mt-0.5" />
+              <div className="min-w-0">
+                <div className="text-xs font-extrabold flex items-center gap-2 flex-wrap">
+                  <span className="px-2 py-0.5 rounded-md bg-[#315FEA] text-white text-[10px] font-mono">
+                    FITUR #{currentOptionMeta.number}
+                  </span>
+                  <span>{currentOptionMeta.title}</span>
+                </div>
+                <p className="text-[11px] text-slate-300 mt-1 leading-relaxed">
+                  {currentOptionMeta.desc}
+                </p>
               </div>
-              <p className={`text-[11px] mt-1.5 leading-relaxed ${isSelected ? 'text-slate-300' : 'text-slate-500'}`}>
-                {opt.desc}
-              </p>
-            </button>
-          );
-        })}
+            </div>
+          </div>
+        </div>
       </div>
+
+      {/* Panel Pencarian & Pemilihan Beberapa Nama Siswa (Khusus Fitur #13) */}
+      {selectedOption === 'selected_students_custom' && (
+        <div className="bg-white rounded-2xl border-2 border-[#315FEA]/30 p-5 shadow-[0_1px_3px_rgba(16,29,53,0.05)] space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <UserCheck className="w-4 h-4 text-[#315FEA]" />
+              <h3 className="text-xs font-extrabold text-[#101D35]">
+                Cari & Pilih Beberapa Nama Siswa yang Ingin Diekspor
+              </h3>
+              <span className="px-2.5 py-0.5 rounded-md bg-[#315FEA]/10 text-[#315FEA] text-[11px] font-mono font-bold">
+                {selectedStudentsList.length} Siswa Terpilih
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={selectAllSearchedStudents}
+                disabled={searchedStudents.length === 0}
+                className="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#315FEA] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+              >
+                <UserPlus className="w-3.5 h-3.5" />
+                <span>Pilih Semua Hasil Pencarian ({searchedStudents.length})</span>
+              </button>
+              {selectedStudentsList.length > 0 && (
+                <button
+                  type="button"
+                  onClick={clearSelectedStudents}
+                  className="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Kosongkan Pilihan Siswa</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            {/* Kolom Kiri: Input Pencarian & Hasil */}
+            <div className="lg:col-span-7 space-y-3">
+              <div className="relative">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={studentSearchQuery}
+                  onChange={e => setStudentSearchQuery(e.target.value)}
+                  placeholder="Ketik nama siswa, NIS, atau NISN (pisahkan dengan koma untuk mencari beberapa nama sekaligus)..."
+                  className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#315FEA]/20 focus:border-[#315FEA]"
+                />
+                {studentSearchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setStudentSearchQuery('')}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+
+              <div className="border border-slate-200 rounded-xl overflow-hidden bg-slate-50/40">
+                <div className="px-3.5 py-2 bg-slate-100/80 border-b border-slate-200 flex items-center justify-between text-[11px] font-bold text-slate-600">
+                  <span>
+                    Hasil Pencarian Siswa ({searchedStudents.length} ditampilkan)
+                  </span>
+                  <span>Klik baris untuk memilih / membatalkan</span>
+                </div>
+                <div className="max-h-64 overflow-y-auto divide-y divide-slate-100">
+                  {searchedStudents.length === 0 ? (
+                    <div className="p-6 text-center text-xs text-slate-500">
+                      Tidak ditemukan siswa yang cocok dengan kata kunci pencarian.
+                    </div>
+                  ) : (
+                    searchedStudents.map(st => {
+                      const isPicked = selectedStudentIds.includes(st.id);
+                      return (
+                        <div
+                          key={st.id}
+                          onClick={() => toggleStudentSelection(st.id)}
+                          className={`px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs cursor-pointer transition-colors ${
+                            isPicked
+                              ? 'bg-[#315FEA]/10 text-[#101D35] font-bold'
+                              : 'bg-white hover:bg-slate-50 text-slate-700'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <input
+                              type="checkbox"
+                              checked={isPicked}
+                              onChange={() => {}}
+                              className="rounded border-slate-300 text-[#315FEA] focus:ring-[#315FEA] pointer-events-none"
+                            />
+                            <div className="truncate">
+                              <div className="font-bold text-[#101D35] truncate">
+                                {st.nama_lengkap}
+                              </div>
+                              <div className="text-[11px] text-slate-500 font-mono">
+                                NIS: {st.nis || '-'} • NISN: {st.nisn || '-'}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <span className="px-2 py-0.5 rounded-md bg-slate-100 text-[#101D35] font-mono font-bold text-[11px]">
+                              {st.rombel}
+                            </span>
+                            {st.kamar && (
+                              <span className="px-2 py-0.5 rounded-md bg-blue-50 text-[#315FEA] text-[10px] font-semibold">
+                                {st.kamar}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Kolom Kanan: Daftar Siswa yang Sudah Dipilih */}
+            <div className="lg:col-span-5">
+              <div className="border border-slate-200 rounded-xl overflow-hidden bg-slate-50/40 h-full flex flex-col">
+                <div className="px-3.5 py-2 bg-[#101D35] text-white flex items-center justify-between text-[11px] font-bold">
+                  <span>Daftar Siswa Terpilih ({selectedStudentsList.length} Siswa)</span>
+                  <span>Urutan Ekspor</span>
+                </div>
+                <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 flex-1 bg-white">
+                  {selectedStudentsList.length === 0 ? (
+                    <div className="p-6 text-center text-xs text-slate-500 space-y-1">
+                      <p className="font-bold text-slate-700">Belum ada siswa yang dipilih</p>
+                      <p className="text-[11px]">
+                        Cari nama siswa di sebelah kiri lalu centang nama-nama siswa yang ingin diekspor.
+                      </p>
+                    </div>
+                  ) : (
+                    selectedStudentsList.map((st, idx) => (
+                      <div
+                        key={st.id}
+                        className="px-3.5 py-2 flex items-center justify-between gap-2 text-xs hover:bg-slate-50"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="w-5 h-5 rounded-md bg-[#315FEA]/10 text-[#315FEA] font-mono text-[11px] font-bold flex items-center justify-center shrink-0">
+                            {idx + 1}
+                          </span>
+                          <div className="truncate">
+                            <div className="font-bold text-[#101D35] truncate">
+                              {st.nama_lengkap}
+                            </div>
+                            <div className="text-[10px] text-slate-500 font-mono">
+                              Kelas {st.rombel} • NISN {st.nisn || '-'}
+                            </div>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => toggleStudentSelection(st.id)}
+                          className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer shrink-0"
+                          title="Hapus dari daftar pilihan"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Filter Panel */}
       <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-[0_1px_3px_rgba(16,29,53,0.05)] space-y-5">
@@ -862,7 +1159,10 @@ export const ExportExcelPage: React.FC = () => {
                     type="checkbox"
                     checked={isCustomColumnActive}
                     onChange={e => setUseCustomColumns(e.target.checked)}
-                    disabled={selectedOption === 'custom_export'}
+                    disabled={
+                      selectedOption === 'custom_export' ||
+                      selectedOption === 'selected_students_custom'
+                    }
                     className="rounded border-slate-300 text-[#315FEA] focus:ring-[#315FEA]"
                   />
                   <Columns className="w-4 h-4 text-[#315FEA]" />
@@ -988,7 +1288,8 @@ export const ExportExcelPage: React.FC = () => {
               </span>
             )}
             <span className="font-mono font-bold text-[#315FEA] bg-[#315FEA]/10 px-3 py-1 rounded-lg">
-              Siap Diekspor: {targetStudents.length.toLocaleString('id-ID')} Siswa Terfilter
+              Siap Diekspor: {targetStudents.length.toLocaleString('id-ID')} Siswa{' '}
+              {selectedOption === 'selected_students_custom' ? 'Terpilih' : 'Terfilter'}
               {isCustomColumnActive ? ` • ${selectedColumns.length} Kolom` : ''}
             </span>
           </div>
