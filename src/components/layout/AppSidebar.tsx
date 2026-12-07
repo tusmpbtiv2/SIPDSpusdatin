@@ -26,7 +26,8 @@ import {
   Database,
   PanelLeftClose,
   PanelLeftOpen,
-  ClipboardCheck
+  ClipboardCheck,
+  FileText
 } from 'lucide-react';
 
 export interface AppSidebarProps {
@@ -52,6 +53,7 @@ const MENU_GROUPS: { title: string; ids: string[] }[] = [
     title: 'Akademik & Buku Induk',
     ids: [
       'data-siswa',
+      'surat-keterangan-aktif',
       'tahun-pelajaran',
       'angkatan',
       'riwayat-kelas',
@@ -95,6 +97,8 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         return <LayoutDashboard className="w-4 h-4 shrink-0" />;
       case 'Users':
         return <Users className="w-4 h-4 shrink-0" />;
+      case 'FileText':
+        return <FileText className="w-4 h-4 shrink-0" />;
       case 'CalendarRange':
         return <CalendarRange className="w-4 h-4 shrink-0" />;
       case 'Layers':

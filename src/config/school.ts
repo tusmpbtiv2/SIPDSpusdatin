@@ -26,6 +26,7 @@ export const ADMIN_MENUS = [
   { id: 'proses-akhir-tahun', label: 'Proses Akhir Tahun', icon: 'ArrowUpCircle', allowedRoles: ['super_admin', 'admin', 'operator'] },
   { id: 'mutasi-masuk', label: 'Mutasi Masuk', icon: 'UserPlus', allowedRoles: ['super_admin', 'admin', 'operator', 'viewer'] },
   { id: 'mutasi-keluar', label: 'Mutasi Keluar', icon: 'UserMinus', allowedRoles: ['super_admin', 'admin', 'operator', 'viewer'] },
+  { id: 'surat-keterangan-aktif', label: 'Surat Keterangan Aktif', icon: 'FileText', allowedRoles: ['super_admin', 'admin', 'operator', 'viewer'] },
   { id: 'arsip-alumni', label: 'Arsip Alumni', icon: 'GraduationCap', allowedRoles: ['super_admin', 'admin', 'operator', 'viewer'] },
   { id: 'konfirmasi-data', label: 'Konfirmasi Data Siswa', icon: 'ClipboardCheck', allowedRoles: ['super_admin', 'admin', 'operator', 'viewer'] },
   { id: 'verifikasi-perubahan', label: 'Verifikasi Perubahan', icon: 'CheckSquare', allowedRoles: ['super_admin', 'admin', 'operator'] },

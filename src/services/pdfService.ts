@@ -801,3 +801,464 @@ export async function generateSuratMutasiKeluarF4Pdf(
   }
 }
 
+export interface SuratKeteranganAktifStudentRow {
+  namaLengkap: string;
+  jenisKelamin: string;
+  nisn: string;
+  tempatTanggalLahir: string;
+  kelas: string;
+}
+
+export interface SuratKeteranganAktifPdfPayload {
+  nomorSurat: string;
+  namaPenandatangan: string;
+  jabatanPenandatangan: string;
+  alamatSekolah: string;
+  tahunAjaran: string;
+  kotaTanggalSurat: string;
+  npsnSekolah?: string;
+  websiteSekolah?: string;
+  emailSekolah?: string;
+  logoDataUri?: string;
+  students: SuratKeteranganAktifStudentRow[];
+}
+
+/**
+ * Generates an official F4 (215.9mm x 330.2mm) PDF for Surat Keterangan Aktif Siswa
+ * matching the official SMP Bhinneka Tunggal Ika letterhead and table format.
+ */
+export async function generateSuratKeteranganAktifF4Pdf(
+  payload: SuratKeteranganAktifPdfPayload,
+  mode: 'save' | 'print' = 'save'
+): Promise<void> {
+  const PT_W = 612;
+  const PT_H = 936;
+  const SCALE = 3;
+
+  const createPageCanvas = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = PT_W * SCALE;
+    canvas.height = PT_H * SCALE;
+    const ctx = canvas.getContext('2d')!;
+    ctx.scale(SCALE, SCALE);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, PT_W, PT_H);
+    ctx.textBaseline = 'alphabetic';
+    return { canvas, ctx };
+  };
+
+  const logoImg = await loadImageElement(payload.logoDataUri || '/assets/school-kop-logo.png');
+
+  const drawKopSurat = (ctx: CanvasRenderingContext2D) => {
+    if (logoImg) {
+      ctx.drawImage(logoImg, 32, 28, 98, 91);
+    }
+
+    const kopCenterX = 338;
+    const kopColor = '#1F497D';
+    ctx.fillStyle = kopColor;
+    ctx.strokeStyle = kopColor;
+
+    // Line 1: YAYASAN DARUT TAQWA (Cambria Bold 20pt)
+    ctx.font = 'bold 20px Cambria, "Times New Roman", serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('YAYASAN DARUT TAQWA', kopCenterX, 46);
+
+    // Line 2: SMP BHINNEKA TUNGGAL IKA (Bodoni MT Black 18pt)
+    ctx.font = '900 18px "Bodoni MT Black", "Bodoni MT", "Arial Black", Georgia, serif';
+    ctx.fillText('SMP BHINNEKA TUNGGAL IKA', kopCenterX, 67);
+
+    // Line 3: Terakreditasi “A”
+    ctx.font = 'italic bold 14px "High Tower Text", Georgia, "Times New Roman", serif';
+    ctx.fillText('Terakreditasi “A”', kopCenterX, 84);
+
+    // Line 4: SENGONAGUNG PURWOSARI PASURUAN
+    ctx.font = 'bold 13px "Calisto MT", Georgia, "Times New Roman", serif';
+    ctx.fillText('SENGONAGUNG PURWOSARI PASURUAN', kopCenterX, 100);
+
+    // Line 5: NSS & NPSN
+    ctx.font = 'bold 10px "Britannic Bold", "Arial Narrow", Arial, sans-serif';
+    ctx.fillText(
+      `NSS : 20.2.05.19.08.135             NPSN : ${payload.npsnSekolah || '20570884'}`,
+      kopCenterX,
+      113
+    );
+
+    // Line 6: Website & Email
+    ctx.font = 'bold 12px Calibri, Arial, sans-serif';
+    const webPart = `${payload.websiteSekolah || 'www.smpbhinnekatunggalika.sch.id'} email : `;
+    const emailPart = payload.emailSekolah || 'smpbhinnekatunggalika@gmail.com';
+    const fullWebEmail = webPart + emailPart;
+    ctx.fillText(fullWebEmail, kopCenterX, 127);
+
+    const fullW = ctx.measureText(fullWebEmail).width;
+    const emailW = ctx.measureText(emailPart).width;
+    const emailStartX = kopCenterX + fullW / 2 - emailW;
+    ctx.lineWidth = 0.85;
+    ctx.beginPath();
+    ctx.moveTo(emailStartX, 129);
+    ctx.lineTo(emailStartX + emailW, 129);
+    ctx.stroke();
+
+    // Line 7: Address Bar
+    const barLeft = 30;
+    const barRight = PT_W - 30;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(barLeft, 138);
+    ctx.lineTo(barRight, 138);
+    ctx.moveTo(barLeft, 154);
+    ctx.lineTo(barRight, 154);
+    ctx.stroke();
+
+    ctx.font = 'bold 10px Candara, Calibri, Arial, sans-serif';
+    ctx.fillText(
+      'Jl. Pesantren Ngalah No. 16 Sengonagung Purwosari 67162 Pasuruan Telp (0343) 613272 Fax (0343) 614405',
+      PT_W / 2,
+      149
+    );
+  };
+
+  const pages: { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D }[] = [];
+  let currentPage = createPageCanvas();
+  pages.push(currentPage);
+  let ctx = currentPage.ctx;
+
+  drawKopSurat(ctx);
+
+  // ============================================================================
+  // JUDUL SURAT & PEMBUKA
+  // ============================================================================
+  ctx.fillStyle = '#000000';
+  ctx.strokeStyle = '#000000';
+
+  let y = 186;
+  ctx.font = 'bold 11px Tahoma, Geneva, sans-serif';
+  ctx.textAlign = 'center';
+  const titleText = 'SURAT KETERANGAN';
+  ctx.fillText(titleText, PT_W / 2, y);
+  const titleW = ctx.measureText(titleText).width;
+  ctx.lineWidth = 0.9;
+  ctx.beginPath();
+  ctx.moveTo(PT_W / 2 - titleW / 2, y + 2);
+  ctx.lineTo(PT_W / 2 + titleW / 2, y + 2);
+  ctx.stroke();
+
+  y += 16;
+  ctx.font = '11px Tahoma, Geneva, sans-serif';
+  ctx.fillText(`Nomor : ${payload.nomorSurat}`, PT_W / 2, y);
+
+  const marginLeft = 40;
+  const marginRight = PT_W - 40;
+  const contentWidth = marginRight - marginLeft;
+  const lineStep = 16.5;
+
+  y += 38;
+  ctx.textAlign = 'left';
+  ctx.font = '11px Tahoma, Geneva, sans-serif';
+  ctx.fillText('Yang Bertanda tangan di bawah ini :', marginLeft, y);
+
+  const labelX = marginLeft + 14;
+  const colonX = marginLeft + 108;
+  const valX = marginLeft + 116;
+
+  y += lineStep;
+  ctx.font = '11px Tahoma, Geneva, sans-serif';
+  ctx.fillText('Nama', labelX, y);
+  ctx.fillText(':', colonX, y);
+  ctx.font = 'bold 11px Tahoma, Geneva, sans-serif';
+  ctx.fillText(payload.namaPenandatangan || "Drs. MOH. MAS'UD, S.Pd, M.Pd", valX, y);
+
+  y += lineStep;
+  ctx.font = '11px Tahoma, Geneva, sans-serif';
+  ctx.fillText('Jabatan', labelX, y);
+  ctx.fillText(':', colonX, y);
+  ctx.fillText(payload.jabatanPenandatangan || 'Kepala SMP Bhinneka Tunggal Ika', valX, y);
+
+  y += lineStep;
+  ctx.fillText('Alamat Sekolah', labelX, y);
+  ctx.fillText(':', colonX, y);
+  ctx.fillText(
+    payload.alamatSekolah || 'Jl. Pesantren Ngalah No.16 Sengonagung Purwosari Pasuruan',
+    valX,
+    y
+  );
+
+  y += lineStep * 1.85;
+  ctx.fillText('Bahwa nama yang tertera dibawah ini:', marginLeft, y);
+
+  // ============================================================================
+  // TABEL SISWA
+  // ============================================================================
+  y += 18;
+  const tableLeft = 44;
+  const colWidths = [30, 174, 28, 78, 166, 48]; // sum = 524pt (tableRight = 568)
+  const colX: number[] = [];
+  let accX = tableLeft;
+  for (const w of colWidths) {
+    colX.push(accX);
+    accX += w;
+  }
+  const tableWidth = accX - tableLeft;
+  const headerH = 21;
+
+  const drawTableHeader = (c: CanvasRenderingContext2D, topY: number) => {
+    c.fillStyle = '#D9E1F2';
+    c.fillRect(tableLeft, topY, tableWidth, headerH);
+    c.strokeStyle = '#000000';
+    c.lineWidth = 0.8;
+    c.strokeRect(tableLeft, topY, tableWidth, headerH);
+
+    for (let i = 1; i < colX.length; i++) {
+      c.beginPath();
+      c.moveTo(colX[i], topY);
+      c.lineTo(colX[i], topY + headerH);
+      c.stroke();
+    }
+
+    c.fillStyle = '#000000';
+    c.font = 'bold 10.5px Tahoma, Geneva, sans-serif';
+    c.textAlign = 'center';
+    const headers = [
+      'NO',
+      'NAMA LENGKAP SISWA',
+      'JK',
+      'NISN',
+      'Tempat, Tanggal Lahir',
+      'KELAS'
+    ];
+    headers.forEach((hText, i) => {
+      c.fillText(hText, colX[i] + colWidths[i] / 2, topY + 14.5);
+    });
+  };
+
+  drawTableHeader(ctx, y);
+  y += headerH;
+
+  const rows =
+    payload.students.length > 0
+      ? payload.students
+      : [
+          {
+            namaLengkap: '-',
+            jenisKelamin: '-',
+            nisn: '-',
+            tempatTanggalLahir: '-',
+            kelas: '-'
+          }
+        ];
+
+  rows.forEach((row, index) => {
+    ctx.font = '10.5px Tahoma, Geneva, sans-serif';
+    const nameLines = wrapCanvasText(ctx, row.namaLengkap || '-', colWidths[1] - 12);
+    const ttlLines = wrapCanvasText(ctx, row.tempatTanggalLahir || '-', colWidths[4] - 10);
+    const maxLines = Math.max(1, nameLines.length, ttlLines.length);
+    const rowH = Math.max(21, maxLines * 14 + 7);
+
+    // Check page break before drawing row
+    if (y + rowH > PT_H - 72) {
+      currentPage = createPageCanvas();
+      pages.push(currentPage);
+      ctx = currentPage.ctx;
+      drawKopSurat(ctx);
+      y = 176;
+      drawTableHeader(ctx, y);
+      y += headerH;
+    }
+
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 0.8;
+    ctx.strokeRect(tableLeft, y, tableWidth, rowH);
+
+    for (let i = 1; i < colX.length; i++) {
+      ctx.beginPath();
+      ctx.moveTo(colX[i], y);
+      ctx.lineTo(colX[i], y + rowH);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = '#000000';
+    ctx.font = '10.5px Tahoma, Geneva, sans-serif';
+    const baseTextY = y + 14.5;
+
+    // Col 0: NO
+    ctx.textAlign = 'center';
+    ctx.fillText(String(index + 1), colX[0] + colWidths[0] / 2, baseTextY);
+
+    // Col 1: NAMA LENGKAP SISWA (left-aligned with 6pt padding)
+    ctx.textAlign = 'left';
+    nameLines.forEach((ln, lIdx) => {
+      ctx.fillText(ln, colX[1] + 6, baseTextY + lIdx * 13.5);
+    });
+
+    // Col 2: JK
+    ctx.textAlign = 'center';
+    ctx.fillText(row.jenisKelamin || '-', colX[2] + colWidths[2] / 2, baseTextY);
+
+    // Col 3: NISN
+    ctx.fillText(row.nisn || '-', colX[3] + colWidths[3] / 2, baseTextY);
+
+    // Col 4: Tempat, Tanggal Lahir (left-aligned with 6pt padding)
+    ctx.textAlign = 'left';
+    ttlLines.forEach((ln, lIdx) => {
+      ctx.fillText(ln, colX[4] + 6, baseTextY + lIdx * 13.5);
+    });
+
+    // Col 5: KELAS
+    ctx.textAlign = 'center';
+    ctx.fillText(row.kelas || '-', colX[5] + colWidths[5] / 2, baseTextY);
+
+    y += rowH;
+  });
+
+  // ============================================================================
+  // PENUTUP & TANDA TANGAN
+  // ============================================================================
+  // Ensure there is enough vertical room for closing paragraphs + signature (~210pt)
+  if (y + 215 > PT_H - 45) {
+    currentPage = createPageCanvas();
+    pages.push(currentPage);
+    ctx = currentPage.ctx;
+    drawKopSurat(ctx);
+    y = 185;
+  } else {
+    y += 34;
+  }
+
+  ctx.fillStyle = '#000000';
+  ctx.font = '11px Tahoma, Geneva, sans-serif';
+  ctx.textAlign = 'left';
+
+  const para1 = `Adalah benar-benar murid SMP Bhinneka Tunggal Ika Tahun ajaran ${
+    payload.tahunAjaran || '2026/2027'
+  }, dan masih aktif sampai sekarang.`;
+  const para1Lines = wrapCanvasText(ctx, para1, contentWidth);
+  para1Lines.forEach((ln, idx) => {
+    ctx.fillText(ln, marginLeft, y + idx * lineStep);
+  });
+  y += para1Lines.length * lineStep + lineStep;
+
+  const para2 =
+    'Demikian surat Keterangan ini dibuat untuk digunakan sebaik-baiknya, atas perhatian dan kerjasamanya disampaikan terima kasih.';
+  const para2Lines = wrapCanvasText(ctx, para2, contentWidth);
+  para2Lines.forEach((ln, idx) => {
+    ctx.fillText(ln, marginLeft, y + idx * lineStep);
+  });
+  y += para2Lines.length * lineStep + lineStep * 1.8;
+
+  // Signature block (right side)
+  const sigX = 362;
+  ctx.font = '11px Tahoma, Geneva, sans-serif';
+  ctx.fillText(payload.kotaTanggalSurat || 'Purwosari, 06 Desember 2026', sigX, y);
+  y += lineStep;
+  ctx.fillText('Mengetahui,', sigX, y);
+  y += lineStep;
+  ctx.fillText(payload.jabatanPenandatangan || 'Kepala SMP Bhinneka Tunggal Ika', sigX, y);
+
+  y += 68;
+  const signerName = payload.namaPenandatangan || "Drs. MOH. MAS'UD, S.Pd, M.Pd";
+  ctx.font = 'bold 11px Tahoma, Geneva, sans-serif';
+  ctx.fillText(signerName, sigX, y);
+  const signerW = ctx.measureText(signerName).width;
+  ctx.lineWidth = 0.9;
+  ctx.beginPath();
+  ctx.moveTo(sigX, y + 2);
+  ctx.lineTo(sigX + signerW, y + 2);
+  ctx.stroke();
+
+  // Assemble F4 PDF
+  const pdf = new jsPDF({
+    orientation: 'portrait',
+    unit: 'mm',
+    format: [215.9, 330.2]
+  });
+
+  const pageImages: string[] = [];
+  pages.forEach((p, idx) => {
+    if (idx > 0) {
+      pdf.addPage([215.9, 330.2], 'portrait');
+    }
+    const imgData = p.canvas.toDataURL('image/jpeg', 0.96);
+    pageImages.push(imgData);
+    pdf.addImage(imgData, 'JPEG', 0, 0, 215.9, 330.2);
+  });
+
+  const nomorPrefix = (payload.nomorSurat.split('/')[0] || '240')
+    .trim()
+    .replace(/[^a-zA-Z0-9]/g, '');
+  const firstStudentName =
+    payload.students.length === 1
+      ? payload.students[0].namaLengkap.replace(/[^a-zA-Z0-9_-]/g, '_').replace(/_+/g, '_')
+      : `${payload.students.length}_Siswa`;
+  const pdfFileName = `${nomorPrefix}_Surat_Keterangan_Aktif_${firstStudentName}.pdf`;
+
+  if (mode === 'save') {
+    pdf.save(pdfFileName);
+    return;
+  }
+
+  try {
+    const existingIframe = document.getElementById('sipds-f4-print-iframe');
+    if (existingIframe) existingIframe.remove();
+
+    const iframe = document.createElement('iframe');
+    iframe.id = 'sipds-f4-print-iframe';
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '1px';
+    iframe.style.height = '1px';
+    iframe.style.border = '0';
+    iframe.style.opacity = '0';
+    document.body.appendChild(iframe);
+
+    const docWin = iframe.contentWindow;
+    const docDom = iframe.contentDocument || docWin?.document;
+    if (docDom && docWin) {
+      docDom.open();
+      docDom.write(`<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>${pdfFileName}</title>
+  <style>
+    @page {
+      size: 215.9mm 330.2mm;
+      margin: 0;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #fff;
+    }
+    .page-img {
+      width: 215.9mm;
+      height: 330.2mm;
+      display: block;
+      page-break-after: always;
+    }
+  </style>
+</head>
+<body>
+  ${pageImages.map(src => `<img class="page-img" src="${src}" />`).join('\n  ')}
+</body>
+</html>`);
+      docDom.close();
+
+      setTimeout(() => {
+        try {
+          docWin.focus();
+          docWin.print();
+        } catch {
+          pdf.save(pdfFileName);
+        }
+      }, 350);
+    } else {
+      pdf.save(pdfFileName);
+    }
+  } catch {
+    pdf.save(pdfFileName);
+  }
+}
+
+

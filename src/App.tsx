@@ -38,6 +38,7 @@ import { AkunOrangTuaPage } from './pages/admin/AkunOrangTuaPage';
 import { PengaturanPage } from './pages/admin/PengaturanPage';
 import { AuditLogPage } from './pages/admin/AuditLogPage';
 import { KonfirmasiDataPage } from './pages/admin/KonfirmasiDataPage';
+import { SuratKeteranganAktifPage } from './pages/admin/SuratKeteranganAktifPage';
 
 // Parent Pages
 import { ParentDashboard } from './pages/parent/ParentDashboard';
@@ -134,6 +135,8 @@ export default function App() {
           return <AdminDashboard onNavigate={setAdminMenu} />;
         case 'data-siswa':
           return <DataSiswaPage />;
+        case 'surat-keterangan-aktif':
+          return <SuratKeteranganAktifPage />;
         case 'tahun-pelajaran':
           return <TahunPelajaranPage />;
         case 'angkatan':
